@@ -94,7 +94,8 @@ do {
     check("oven: fire cell at the stand cell", s.world.fires.first.map { $0.x == g.x && $0.z == g.z } ?? false)
     check("oven: fireStart event", (seen[.fireStart] ?? 0) == 1)
     run(s, 10)
-    check("oven: no re-ignite while on fire", s.world.fires.count == 1 && (seen[.fireStart] ?? 0) == 1)
+    // By now the flames may have spread to the next floor cell (Chaos does that). The oven itself must not start a second fire.
+    check("oven: no re-ignite while on fire", st.onFire && (seen[.fireStart] ?? 0) == 1, "fireStart \(seen[.fireStart] ?? 0) cells \(s.world.fires.count)")
     // Chaos clears it: oven resets
     st.onFire = false
     st.slots = Array(repeating: OvenSlot(), count: Tune.ovenSlots)

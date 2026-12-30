@@ -79,7 +79,7 @@ func testCleaning() {
     let j4 = r4.staff(.janitor)
     r4.w.tables[0].dirty = true
     r4.w.tables[0].tip = 3
-    j4.pos = V3(17.5, 0, 11.5)
+    j4.pos = V3(xz: r4.level.center(r4.level.tables[0].seats[0]))
     let money = r4.w.money
     r4.run(1.0)
     check("table: cleaned", !r4.w.tables[0].dirty && r4.w.tables[0].tip == 0 && r4.count(.tableCleaned) == 1)
@@ -88,7 +88,7 @@ func testCleaning() {
     let r5 = Rig(day: 3)
     let c5 = r5.staff(.cook)
     r5.w.tables[0].dirty = true
-    c5.pos = V3(17.5, 0, 11.5); c5.setCarry(.pizza, 2)
+    c5.pos = V3(xz: r5.level.center(r5.level.tables[0].seats[0])); c5.setCarry(.pizza, 2)
     r5.run(1.5)
     check("table: hands full of pizza = no cleaning", r5.w.tables[0].dirty)
 }

@@ -216,10 +216,11 @@ do {
 // MARK: 6. bowling
 
 do {
+    // A thrown body goes up first and passes over people close by. It hits whoever stands where it comes down, about 6 m away.
     let sim = makeSim(8)
-    let a = staff(sim, .cook, 21.5, 12.0, yaw: 0)
-    let v = customer(sim, 21.5, 12.8)
-    let bystander = customer(sim, 21.5, 17.0)
+    let a = staff(sim, .cook, 27.5, 12.0, yaw: 0)
+    let v = customer(sim, 27.5, 12.8)
+    let bystander = customer(sim, 27.5, 18.3)
     press(a, .grab); step(sim); press(a, .grab); step(sim)
     var hit = false
     for _ in 0..<60 { step(sim); if bystander.mode == .knocked { hit = true; break } }

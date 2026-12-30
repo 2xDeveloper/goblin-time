@@ -84,7 +84,7 @@ func hiredWorkerTests() {
         // Two janitors, two messes: each takes a different one.
         let (sim, j1) = makeSim(role: .janitor, at: V2(20.5, 12.5))
         let j2 = addHired(sim, .hireJanitor, at: V2(21.5, 12.5))
-        let m1 = sim.world.addMess(.spill, at: V2(22.5, 15.5))
+        let m1 = sim.world.addMess(.spill, at: V2(24.5, 15.5))
         let m2 = sim.world.addMess(.spill, at: V2(27.5, 15.5))
         run(sim, 4)
         let on1 = [j1, j2].filter { near($0.pos2, m1.pos, 0.4) }.count
