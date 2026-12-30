@@ -131,6 +131,12 @@ extension Bots {
             return
         }
 
+        // ---- Took boxes at the box station: hand them to the car at the window.
+        if c.carryKind == .box, w.cars.contains(where: { !$0.dead && $0.state == 2 && $0.got < $0.order }) {
+            go(c, standPos(sim, c, L.window))
+            return
+        }
+
         // ---- Empty-handed (or holding something odd).
         if c.isCarrying { press(c, .drop); return }
         if pickOven >= 0 {
@@ -209,15 +215,19 @@ extension Bots {
         return sp
     }
 
-    /// Carrying pizzas: tray if customers are starving, boxer for the drive-thru, else the shelf.
+    /// Carrying pizzas: boxer if a driver loses patience, tray if customers are starving, boxer for other cars, else the shelf.
     private static func deliver(_ sim: Simulation, _ c: Character) {
         let w = sim.world, L = sim.level
         let tray = w.stations[L.tray], shelf = w.stations[L.shelf], boxer = w.stations[L.boxer]
         let trayOK = tray.count < Tune.trayCap
+        let driveOn = boxer.unlocked && w.stations[L.window].unlocked
+        if driveOn, let car = impatientCar(w), pizzasAtBoxer(w) + carried(w, .box) < car.order - car.got {
+            go(c, standPos(sim, c, L.boxer)); return
+        }
         if trayOK, tray.count == 0, customersWaiting(w) > 0 {
             go(c, standPos(sim, c, L.tray)); return
         }
-        if boxer.unlocked, w.stations[L.window].unlocked, carDemand(w) > boxer.count {
+        if driveOn, carDemand(w) > boxer.count {
             go(c, standPos(sim, c, L.boxer)); return
         }
         if shelf.count < Tune.shelfCap - 1 {

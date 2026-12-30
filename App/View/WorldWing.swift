@@ -214,7 +214,7 @@ final class WingSet {
 
     private func buildBoba(_ w: Wing) {
         let g = SCNNode()
-        let pink = WK.mat(0xFF9EC4), pinkL = WK.mat(0xFFD6E6), mint = WK.mat(0x8FE3C8), cream = WK.mat(0xFFF8F0), steel = WK.mat(0xCDD3DA, shiny: true)
+        let pink = WK.mat(0xFF9EC4), pinkL = WK.mat(0xFFD6E6), mint = WK.mat(0x8FE3C8)
         // neon BOBA sign + menu + wing name board on the walls
         let neon = WingArt.sign("bobaNeon", 512, 160, bg: 0x3B1E4F, border: 0xFF7AC8, lines: [("🧋 BOBA", 96, 0xFFC4E4, 0xFF3FA0)], lit: false)
         let neonPanel = WK.panel(g, 2.7, 0.84, neon, 7.0, 1.85, 3.06)

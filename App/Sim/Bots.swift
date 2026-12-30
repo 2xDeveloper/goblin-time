@@ -70,7 +70,7 @@ enum Bots {
 
     // MARK: Claims (light coordination between bots that share a role)
 
-    enum Claim: Float { case oven = 1, register, cash, mess, table, bin, trouble, boba, prep, extinguisher, shelf }
+    enum Claim: Float { case oven = 1, register, cash, mess, table, bin, trouble, boba, prep, extinguisher, shelf, boxer }
 
     /// Say "I'm on it" for `secs` seconds. A bot holds one claim at a time (its current target); re-claim on every decision.
     static func claim(_ sim: Simulation, _ c: Character, _ k: Claim, _ id: UInt32, secs: Float = 2.5) {
@@ -172,6 +172,14 @@ enum Bots {
         var n = 0
         for car in w.cars where !car.dead && (car.state == 1 || car.state == 2) { n += max(0, car.order - car.got) }
         return n
+    }
+    /// The car at the window, once its driver has waited for a while. Bots then serve it before the people inside.
+    static func impatientCar(_ w: World) -> Car? {
+        w.cars.first { !$0.dead && $0.state == 2 && $0.got < $0.order && $0.patience < 0.7 }
+    }
+    /// Pizzas at the box station, boxed or not.
+    static func pizzasAtBoxer(_ w: World) -> Int {
+        w.stations[w.level.boxer].count + Int(w.dayValues[Kitchen.boxerInKey] ?? 0)
     }
     /// Everything of one kind that staff carry right now.
     static func carried(_ w: World, _ kind: ItemKind) -> Int {

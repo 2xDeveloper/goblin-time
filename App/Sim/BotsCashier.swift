@@ -25,10 +25,16 @@ extension Bots {
         if c.carryKind == .boba { if bobaStep(sim, c, cover: true) { return } }
         if c.isCarrying, c.carryKind != .pizza, c.carryKind != .box { press(c, .drop); return }
 
-        // 1. A customer at the front of a line and nobody taking the order: stand at that register.
+        // 1. The driver at the window loses patience and there are pizzas for the car: skip the registers and go to step 3.
+        let driveOn = w.isUnlocked(.driveThru) && w.stations[L.window].unlocked
+        let hasCarFood = c.carryKind == .box || (!c.isCarrying && pizzasAtBoxer(w) > 0)
+        let carFirst = driveOn && hasCarFood && impatientCar(w) != nil && !claimedByOther(sim, c, .boxer, 0)
+        if carFirst { claim(sim, c, .boxer, 0) }
+
+        // 2. A customer at the front of a line and nobody taking the order: stand at that register.
         var bestReg = -1
         var bestPatience: Float = 9
-        for (i, r) in L.registers.enumerated() where w.stations[r].unlocked {
+        for (i, r) in L.registers.enumerated() where w.stations[r].unlocked && !carFirst {
             var front: Character? = nil
             for ch in w.characters where ch.kind == .customer && !ch.dead && ch.queueSpot == 0 && ch.register == i
                 && (ch.ai == .queue || ch.ai == .ordering) && !ch.flags.contains(.waiting) { front = ch }
@@ -43,8 +49,7 @@ extension Bots {
             return
         }
 
-        // 2. Drive-thru hand-off: boxes in hand -> window; car waiting and boxes ready -> fetch them.
-        let driveOn = w.isUnlocked(.driveThru) && w.stations[L.window].unlocked
+        // 3. Drive-thru hand-off: boxes in hand -> window; car waiting and boxes ready -> fetch them.
         let boxer = w.stations[L.boxer]
         // Boxes only get made while somebody stands at the box station, so a hand-off needs me there until the
         // car at the window has all its boxes in my hands (or the station has nothing left to make).
@@ -65,7 +70,7 @@ extension Bots {
             return
         }
 
-        // 3. Tray stocking (customers take their pizza from the tray) and drive-thru boxing.
+        // 4. Tray stocking (customers take their pizza from the tray) and drive-thru boxing.
         let tray = w.stations[L.tray], shelf = w.stations[L.shelf]
         var otherCashierPizza = 0                        // a teammate cashier is already bringing these to the tray
         for o in w.staffMembers where o !== c && o.role == .cashier && o.carryKind == .pizza { otherCashierPizza += o.carryCount }
@@ -90,10 +95,10 @@ extension Bots {
             return
         }
 
-        // 3b. Boba: with no barista on the payroll the cashier keeps the boba counter stocked when nothing else is urgent.
+        // 5. Boba: with no barista on the payroll the cashier keeps the boba counter stocked when nothing else is urgent.
         if !hasBarista(w), bobaStep(sim, c, cover: true) { return }
 
-        // 4. Cash piles when nothing is urgent.
+        // 6. Cash piles when nothing is urgent.
         var cashStation = -1
         var cashBest = 0
         var piles = L.cashPiles
@@ -112,7 +117,7 @@ extension Bots {
             return
         }
 
-        // 5. Idle at the busier register (a register a teammate already stands at or has claimed counts as taken).
+        // 7. Idle at the busier register (a register a teammate already stands at or has claimed counts as taken).
         var idleReg = 0
         var bestScore = -Float.greatestFiniteMagnitude
         var allTaken = true

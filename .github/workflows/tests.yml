@@ -18,18 +18,28 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO
 
+  # Every test runs, also when one before it failed
   simulation:
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - run: bash tools/headless.sh Tests/HeadlessSoak 3
-      - run: bash tools/headless.sh Tests/HeadlessNet
-      - run: bash tools/headless.sh Tests/HeadlessIntegration
-      - run: bash tools/headless.sh Tests/HeadlessKitchen
-      - run: bash tools/headless.sh Tests/HeadlessCustomers
-      - run: bash tools/headless.sh Tests/HeadlessChaos
-      - run: bash tools/headless.sh Tests/HeadlessPhysics
-      - run: bash tools/headless.sh Tests/HeadlessBots
-      - run: bash tools/headless.sh Tests/HeadlessTasks
-      - run: bash tools/headless.sh Tests/HeadlessExpansion
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessNet
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessIntegration
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessKitchen
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessCustomers
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessChaos
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessPhysics
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessBots
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessTasks
+      - if: ${{ !cancelled() }}
+        run: bash tools/headless.sh Tests/HeadlessExpansion

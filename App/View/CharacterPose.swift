@@ -545,13 +545,17 @@ extension CharacterNode {
         let kickY = clampf(-yv * 1.8, -8, 8)
         let jig = clampf(abs(s.speed) * 0.4, 0, 2)
         for i in 0..<2 {
-            let eqY: Float = s.mode == .knocked ? 0.0 : -0.35
-            var a = SIMD2<Float>(-120 * pup[i].x, -120 * (pup[i].y - eqY)) - 9 * pupV[i]
-            a += SIMD2(kickX * 22, kickY * 14)
-            a += SIMD2(sin(time * 23 + Float(i) * 2) * jig * 10, cos(time * 19 + Float(i)) * jig * 10)
+            let phase = Float(i)
+            let rest = SIMD2<Float>(0, s.mode == .knocked ? 0 : -0.35)
+            var a: SIMD2<Float> = (rest - pup[i]) * 120 - pupV[i] * 9
+            a += SIMD2<Float>(kickX * 22, kickY * 14)
+            let shake = SIMD2<Float>(sin(time * 23 + phase * 2), cos(time * 19 + phase))
+            a += shake * (jig * 10)
             if s.mode == .knocked || s.flags.contains(.dizzy) {
                 // dazed: pupils circle
-                a += SIMD2(cos(time * 7 + Float(i)) * 90, sin(time * 7 + Float(i)) * 90) * (s.flags.contains(.dizzy) ? 1 : 0.4)
+                let angle = time * 7 + phase
+                let strength: Float = s.flags.contains(.dizzy) ? 90 : 36
+                a += SIMD2<Float>(cos(angle), sin(angle)) * strength
             }
             pupV[i] += a * dt
             pup[i] += pupV[i] * dt
